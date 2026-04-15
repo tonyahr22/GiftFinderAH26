@@ -1,0 +1,321 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>GiftFinder</title>
+
+<style>
+body {margin:0;font-family:Arial;background:#f5f5f5;}
+
+header {
+background:#6c63ff;
+color:white;
+padding:15px;
+display:flex;
+justify-content:space-between;
+}
+
+nav a {
+color:white;
+margin-left:15px;
+cursor:pointer;
+text-decoration:none;
+}
+
+.hero {
+text-align:center;
+padding:40px;
+background:linear-gradient(to right,#6c63ff,#ff7eb3);
+color:white;
+}
+
+select,button {
+padding:10px;
+margin:5px;
+border-radius:5px;
+border:none;
+}
+
+button {
+background:#00c853;
+color:white;
+cursor:pointer;
+}
+
+.section {padding:30px;}
+
+.cards {
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+justify-content:center;
+}
+
+.card {
+background:white;
+padding:15px;
+border-radius:15px;
+width:220px;
+text-align:center;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card img {
+width:100%;
+height:150px;
+object-fit:cover;
+border-radius:10px;
+}
+
+footer {
+background:#333;
+color:white;
+text-align:center;
+padding:20px;
+}
+
+.hidden {display:none;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🎁 GiftFinder</h2>
+<nav>
+<a onclick="showPage('home')">Головна</a>
+<a onclick="showPage('catalog')">Каталог</a>
+<a onclick="showPage('blog')">Блог</a>
+<a onclick="showPage('cart')">Кошик 🛒</a>
+</nav>
+</header>
+
+<!-- HOME -->
+<div id="home">
+<section class="hero">
+<h2>Знайди ідеальний подарунок</h2>
+
+<select id="person">
+<option value="">Кому</option>
+<option value="man">Чоловік</option>
+<option value="woman">Жінка</option>
+<option value="child">Дитина</option>
+</select>
+
+<select id="budget">
+<option value="">Бюджет</option>
+<option value="low">До 500</option>
+<option value="medium">500–1000</option>
+<option value="high">1000+</option>
+</select>
+
+<br>
+<button onclick="findGift()">Підібрати</button>
+</section>
+
+<div class="cards" id="results"></div>
+</div>
+
+<!-- CATALOG -->
+<div id="catalog" class="hidden section">
+<h2>📦 Каталог подарунків</h2>
+<div class="cards" id="catalogList"></div>
+</div>
+
+<!-- BLOG -->
+<div id="blog" class="hidden section">
+<h2>📚 Блог</h2>
+
+<button onclick="openArticle(1)">ТОП-10 подарунків</button>
+<button onclick="openArticle(2)">Подарунки для дівчини</button>
+<button onclick="openArticle(3)">Що подарувати другу</button>
+
+<div id="article" style="margin-top:20px;"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="hidden section">
+<h2>🛒 Кошик</h2>
+<div id="cartItems"></div>
+</div>
+
+<footer>
+<p>© 2026 GiftFinder</p>
+<p>Розробник: Антоніна Грищук, 2026</p>
+</footer>
+
+<script>
+let cart = [];
+
+const gifts = {
+man: {
+    low: [
+        {name:"Кружка", price:200, img:"https://decorelhome.ua/Media/decorelhome/0%20Mondex/HTP8716.jpg"},
+        {name:"Шкарпетки", price:150, img:"https://duna.ua/image/cache/catalog/products/2274/2274_3-1000x1000.jpg"},
+        {name:"Брелок", price:100, img:"https://domino.ua/media/iopt/catalog/product/cache/1338d3702d6df92e886ded663f0927b0/1/4/144860-1_4.webp"},
+        {name:"Термочашка", price:300, img:"https://lavbottle.com.ua/wp-content/uploads/2024/02/yakisna-termochashka-z-trubochkoj-ta-klipsoyu.png"},
+        {name:"Блокнот", price:250, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQt_rfJfJC9Byx97s5DLz7rBy7jhRtFDqFVcA&s"}
+    ],
+    medium: [
+        {name:"Навушники", price:800, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8ODeXrhdjZPwOHobGSawrF2fO87vihq5U1w&s"},
+        {name:"Рюкзак", price:900, img:"https://gard.com.ua/image/cache/catalog/image/cache/catalog/shop/products/8633dea6-d9a4-11f0-80da-ba4fdc50ab5f-930x1240.webp"},
+        {name:"Годинник", price:1000, img:"https://timebar.ua/uploads/images/tovar/33/331522.jpg"},
+        {name:"Колонка", price:700, img:"https://soundmagcdn.fra1.cdn.digitaloceanspaces.com/product/131959/c/sliderclYAtt-desktop.webp"},
+        {name:"Флешка", price:600, img:"https://m39.com.ua/image/cache/catalog/t-10002-3/tobi-20002%20boyfriend%205-1000x1000.jpg"}
+    ],
+    high: [
+        {name:"Смарт-годинник", price:2000, img:"https://content.rozetka.com.ua/goods/images/original/293430710.jpg"},
+        {name:"Телефон", price:8000, img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"},
+        {name:"PlayStation", price:12000, img:"https://cdn.tehnoezh.ua/0/0/0/1/7/5/3/3/4/000175334_545_545.jpeg"},
+        {name:"Ноутбук", price:15000, img:"https://comtrade.ua/content/images/3/700x700l80br0/94256458641568.webp"},
+        {name:"Камера", price:9000, img:"https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgYZuZLaT2lj6PtZWr9Me1r__aAIHAnQXtylNrQwXmJodgxPwAY3SO_YZ0-3dzdVCM3HvOcEi04n6BE_n7f1f24rOO1Eb8E30lgcfkvMVrwqvNB-P1Ylu8rm7osDyQY4RyUdQJP26wUMdE/s1600/ILCE-7RM2_wFE35F14Z_right_cr.jpg"}
+    ]
+},
+
+woman: {
+    low: [
+        {name:"Свічка", price:300, img:"https://aromatika.ua/content/images/15/536x536l50nn0/svichka-aromatychna-gingerbread-200-h-aromatyka-25270535341145.jpg"},
+        {name:"Шоколад", price:200, img:"https://candybuffet.kiev.ua/wp-content/uploads/2026/03/site-heart-30-500x580.jpg"},
+        {name:"Косметичка", price:400, img:"https://oleto.com.ua/image/cache/catalog/accessories/tvid/kosmetichka2-900x1350.jpg"},
+        {name:"Чашка", price:250, img:"https://kaktus.ua/upload/resize_cache/iblock/7d0/800_800_140cd750bba9870f18aada2478b24840a/chashka_keramika_stoneware_rozovaya_400ml.jpg"},
+        {name:"Маска", price:150, img:"https://velaskesbeauty.ua/wp-content/uploads/2023/02/mask-supermoist-2-1.jpg"}
+    ],
+    medium: [
+        {name:"Парфуми", price:900, img:"https://idn-cosmetics.com/9317-medium_default/storie-veneziane-collezione-privata-just-bloom.jpg"},
+        {name:"Сумка", price:800, img:"https://lucky-store.com.ua/content/images/32/360x480l50nn0/19317121562958.jpg"},
+        {name:"Прикраси", price:700, img:"https://images.unsplash.com/photo-1515562141207-7a88fb7ce338"},
+        {name:"Фен", price:1000, img:"https://cdn.27.ua/sc--media--prod/default/47/82/89/4782896b-37ea-4fc0-aaa5-5bf9ccef726c.jpg"},
+        {name:"Плойка", price:850, img:"https://u.makeup.com.ua/m/mg/mgxo6i5apm7w.jpg"}
+    ],
+    high: [
+        {name:"Планшет", price:5000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjtKp-7ddXg4H_uZw-jE1X1QXcc-Boeo2S8Q&s"},
+        {name:"Айфон", price:20000, img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9"},
+        {name:"Ноутбук", price:15000, img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8"},
+        {name:"Смарт-годинник", price:3000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKRRAxZ8EfSvO-rAaoKcZImnYzNYcgm31i8A&s"},
+        {name:"Набір косметики", price:2500, img:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9"}
+    ]
+},
+
+child: {
+    low: [
+        {name:"Іграшка", price:300, img:"https://molli.com.ua/image/cache/catalog/easyphoto/2066/bolshaya-myagkaya-plyushevaya-igrushka-kapibara-s-kolpakom-na-golove-48-sm_1-1000x1000.jpg"},
+        {name:"Пазли", price:200, img:"https://cdn.mamazin.com.ua/img/products_pictures/large_20230815225622583870.jpg"},
+        {name:"Розмальовка", price:150, img:"https://bi.ua/uploaded-images/products/size_650/596924_1.jpg"},
+        {name:"М'яч", price:250, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTP4tmrHBM0uuLB3pESWyQyXFlJ2Fx3fgisyw&s"},
+        {name:"Кубики", price:300, img:"https://technok.ua/image/cache/catalog/8850-1200x800.jpg"}
+    ],
+    medium: [
+        {name:"Конструктор", price:700, img:"https://babyplus.ua/images/products/MAX-5067.jpg"},
+        {name:"Лялька", price:800, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv7iR0qYLKqwin8bTZDtHEoDS-wGUbT6wOeA&s"},
+        {name:"Настільна гра", price:600, img:"https://woodcat.com.ua/content/images/3/536x339l50nn0/catan.-nastilna-hra-settlers-of-catan-84274909162882.png"},
+        {name:"Робот", price:900, img:"https://bi.ua/uploaded-images/products/size_650/600523_1.jpg"},
+        {name:"Набір творчості", price:750, img:"https://content.rozetka.com.ua/goods/images/big/560496941.jpg"}
+    ],
+    high: [
+        {name:"Велосипед", price:3000, img:"https://s.pn.com.ua/i/md/6251/5905475/5905475_00p.jpg"},
+        {name:"Планшет", price:4000, img:"https://etari.ua/files/products/m10.1800x1800w-1.1800x1200w.png"},
+        {name:"PlayStation", price:8000, img:"https://images.unsplash.com/photo-1606813907291-d86efa9b94db"},
+        {name:"Електромобіль", price:10000, img:"https://new-baby.com.ua/image/cache/catalog/product/metr/8/img_404-2000x2000.jpg"},
+        {name:"Гіроскутер", price:6000, img:"https://girosmart.com.ua/image/cache/catalog/image/catalog/all-foto/10/purple-space-10-1-1000x1000.jpg"}
+    ]
+}
+};
+function findGift(){
+let p=document.getElementById("person").value;
+let b=document.getElementById("budget").value;
+let res=document.getElementById("results");
+res.innerHTML="";
+
+if(!p||!b){res.innerHTML="Оберіть параметри";return;}
+
+gifts[p][b].forEach(g=>{
+res.innerHTML+=`
+<div class="card">
+<img src="${g.img}">
+<h4>${g.name}</h4>
+<p>${g.price} грн</p>
+<button onclick='addToCart(${JSON.stringify(g)})'>Купити</button>
+</div>`;
+});
+}
+
+function addToCart(g){
+cart.push(g);
+renderCart();
+showPage('cart');
+}
+
+function renderCart(){
+let c=document.getElementById("cartItems");
+
+if(cart.length===0){
+c.innerHTML="Кошик порожній";
+return;
+}
+
+let total=0;
+c.innerHTML="";
+
+cart.forEach((g,i)=>{
+total+=g.price;
+
+c.innerHTML+=`
+<div style="background:white;padding:10px;margin:10px;border-radius:10px;">
+<p>${g.name}</p>
+<p>${g.price} грн</p>
+<button onclick="removeItem(${i})">Видалити</button>
+</div>`;
+});
+
+c.innerHTML+=`<h3>Сума: ${total} грн</h3>`;
+}
+
+function removeItem(i){
+cart.splice(i,1);
+renderCart();
+}
+
+function showPage(p){
+["home","catalog","blog","cart"].forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
+document.getElementById(p).classList.remove("hidden");
+
+if(p==="catalog") loadCatalog();
+}
+
+function loadCatalog(){
+let c=document.getElementById("catalogList");
+c.innerHTML="";
+Object.values(gifts).forEach(cat=>{
+Object.values(cat).forEach(arr=>{
+arr.forEach(g=>{
+c.innerHTML+=`
+<div class="card">
+<img src="${g.img}">
+<h4>${g.name}</h4>
+<p>${g.price} грн</p>
+<button onclick='addToCart(${JSON.stringify(g)})'>Купити</button>
+</div>`;
+});
+});
+});
+}
+
+function openArticle(id){
+let a=document.getElementById("article");
+
+if(id===1){
+a.innerHTML="<h3>ТОП-10 подарунків</h3><p>Навушники, парфуми, гаджети, прикраси, книги — універсальні подарунки для будь-кого.</p>";
+}
+if(id===2){
+a.innerHTML="<h3>Подарунки для дівчини</h3><p>Ідеї: косметика, прикраси, сумки, романтичні подарунки.</p>";
+}
+if(id===3){
+a.innerHTML="<h3>Подарунок другу</h3><p>Ідеї: гаджети, ігри, аксесуари, техніка.</p>";
+}
+}
+</script>
+
+</body>
+</html>
